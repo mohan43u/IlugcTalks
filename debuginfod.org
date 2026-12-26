@@ -1,0 +1,30 @@
+#+STARTUP: overview
+#+STARTUP: hidestars
+#+STARTUP: indent
+#+TITLE: debuginfod
+#+AUTHOR: Mohan Raman
+
+* debuginfod
+** symbols
+     - Every function in a ELF binary is a symbol
+     - It has an Address
+
+** DWARF
+     - Information about each symbol
+
+** Stripping
+     - By default binaries are stripped in every distro to minimize the overall distro size
+     - Stripping means get rid of anything which is not needed to run the binaries
+     - So DWARF sections are stripped by default
+
+** Getting the DWARF back
+     - Different distros uses different ways to provide DWARF
+     - Debian (and its derivatives) provides `*-dbgsym` packages but we have to enable some special repos like ddebs.ubuntu.com or /debian-debug varient
+     - Fedora provides `*-debuginfo` packages through repos like fedora-debuginfo
+
+** debuginfod
+     - There is an alternative way to get DWARF
+     - Distros started providing DWARF through http servers
+     - First we need to find the build-id using `readelf -j .note.gnu.build-id`
+     - then `curl -v -L -o - https://debuginfod.archlinux.org/buildid/<build-id>/debuginfo | od -txCz | head -50` will show the DWARF
+     - gdb and other tools can pull DWARFs automatically with the help of /usr/lib/libdebuginfod.so
